@@ -62,7 +62,7 @@ With it on, pressing Update in the official app (`POST /ota/device/<duid>/upgrad
    command (`miIO.ota`, `proc: "dnld install"`). The URL is not single use: it answers every request until it expires
    (30 minutes) or the install ends.
 5. It follows the robot through download, install and reboot. The install counts as done (`IDLE` for the app) only when
-   the robot fetched the whole package from this server, went offline and came back idle, and reports the target
+   the robot fetched the package from this server (it may skip a few small ranges), went offline and came back idle, and reports the target
    version afterwards (the server waits up to 3 minutes for that report). Otherwise the status is `FAILED` with the
    reason, so a brief disconnect is never reported as a success.
 
@@ -197,7 +197,8 @@ did not finish. The answer is kept for 30 minutes (an install that was still run
 `FAILED`, never as done) and saved to `runtime/ota_live.json`, so it survives a restart of
 the server. An install that was still running at the restart is then answered as `FAILED` ("The server restarted
 during the install"), because the server no longer watches the robot and the app would read a missing status as
-success. The robot may still finish the update on its own; check the version it reports. The path-form poll
+success. The robot may still finish the update on its own; check the version it reports. A refusal before the robot was told
+anything is answered for only 60 seconds, after which the poll goes back to the cloud and the Update button returns. The path-form poll
 (`/ota/firmware/<duid>/upgrade/status`) is forwarded to the cloud like the query form when no local install is shown.
 
 During the install the robot's own status messages reach the app as usual: `P201` carries the status
